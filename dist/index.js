@@ -27,4 +27,3 @@ exports.default = tokenizer_1.tokenizer;
 module.exports = tokenizer_1.tokenizer;
 module.exports.types = types_1.types;
 module.exports.reconstruct = reconstruct_1.reconstruct;
-//# sourceMappingURL=index.js.map

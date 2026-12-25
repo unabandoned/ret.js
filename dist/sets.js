@@ -47,4 +47,3 @@ const notWhitespace = () => ({ type: types_1.types.SET, set: WHITESPACE(), not: 
 exports.notWhitespace = notWhitespace;
 const anyChar = () => ({ type: types_1.types.SET, set: NOTANYCHAR(), not: true });
 exports.anyChar = anyChar;
-//# sourceMappingURL=sets.js.map

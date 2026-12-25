@@ -62,4 +62,3 @@ exports.INTS = setToLookup(Sets.ints().set);
 exports.WORDS = setToLookup(Sets.words().set);
 exports.WHITESPACE = setToLookup(Sets.whitespace().set);
 exports.NOTANYCHAR = setToLookup(Sets.anyChar().set);
-//# sourceMappingURL=sets-lookup.js.map

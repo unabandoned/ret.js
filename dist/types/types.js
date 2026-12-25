@@ -12,4 +12,3 @@ var types;
     types[types["REFERENCE"] = 6] = "REFERENCE";
     types[types["CHAR"] = 7] = "CHAR";
 })(types || (exports.types = types = {}));
-//# sourceMappingURL=types.js.map
