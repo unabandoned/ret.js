@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/unabandoned/ret.js/compare/ret-v0.5.5...ret-v0.5.6) (2026-12-25)
+
+
+### Dependencies & maintenance
+
+* stop generating and shipping source maps ([#61](https://github.com/unabandoned/ret.js/issues/61)) ([a548baf](https://github.com/unabandoned/ret.js/commit/a548baf6e1fa5dcf23972f8f6eea64f58797be7a))
+
 ## [0.5.5](https://github.com/unabandoned/ret.js/compare/ret-v0.5.4...ret-v0.5.5) (2026-12-02)
 
 
