@@ -118,4 +118,3 @@ function writeSetToken(set) {
     }
     return writeSetTokens(set, true);
 }
-//# sourceMappingURL=write-set-tokens.js.map

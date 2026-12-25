@@ -17,4 +17,3 @@ Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./tokens"), exports);
 __exportStar(require("./types"), exports);
 __exportStar(require("./set-lookup"), exports);
-//# sourceMappingURL=index.js.map

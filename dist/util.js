@@ -114,4 +114,3 @@ const tokenizeClass = (str, regexpStr = '') => {
     throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unterminated character class`);
 };
 exports.tokenizeClass = tokenizeClass;
-//# sourceMappingURL=util.js.map

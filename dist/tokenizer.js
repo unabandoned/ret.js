@@ -438,4 +438,3 @@ function updateReferences(referenceQueue, groupCount) {
         }
     }
 }
-//# sourceMappingURL=tokenizer.js.map
