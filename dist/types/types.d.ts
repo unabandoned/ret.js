@@ -1,3 +1,4 @@
+/** Token type values used in each token's `type` property. */
 export declare enum types {
     ROOT = 0,
     GROUP = 1,

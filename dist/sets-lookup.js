@@ -54,7 +54,7 @@ function setToLookup(tokens) {
         len += 1;
     }
     return {
-        lookup: () => (Object.assign({}, lookup)),
+        lookup: () => ({ ...lookup }),
         len,
     };
 }

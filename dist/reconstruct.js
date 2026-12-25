@@ -15,6 +15,7 @@ const createAlternate = (token) => {
         throw new Error(`options or stack must be Root or Group token`);
     }
 };
+/** Reconstructs a regular expression string from a token. */
 const reconstruct = (token) => {
     switch (token.type) {
         case types_1.types.ROOT:
@@ -33,7 +34,7 @@ const reconstruct = (token) => {
                 return `\\${token.value}`;
             }
         case types_1.types.REFERENCE:
-            return `\\${token.value}`;
+            return token.name ? `\\k<${token.name}>` : `\\${token.value}`;
         case types_1.types.SET:
             return (0, write_set_tokens_1.writeSetTokens)(token);
         case types_1.types.GROUP: {
@@ -52,10 +53,11 @@ const reconstruct = (token) => {
                 });
                 modifier = enabled + (disabled ? `-${disabled}` : '');
             }
+            const lookaround = token.lookBehind ? '?<' : '?';
             const prefix = token.name ? `?<${token.name}>` :
                 token.remember ? '' :
-                    token.followedBy ? '?=' :
-                        token.notFollowedBy ? '?!' :
+                    token.followedBy ? `${lookaround}=` :
+                        token.notFollowedBy ? `${lookaround}!` :
                             modifier ? `?${modifier}:` : '?:';
             return `(${prefix}${createAlternate(token)})`;
         }
@@ -79,6 +81,9 @@ const reconstruct = (token) => {
             }
             else {
                 endWith = `{${min},${max}}`;
+            }
+            if (token.lazy) {
+                endWith += '?';
             }
             return `${(0, exports.reconstruct)(token.value)}${endWith}`;
         }

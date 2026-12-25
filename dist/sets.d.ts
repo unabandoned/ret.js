@@ -6,4 +6,4 @@ export declare const ints: SetFunc;
 export declare const notInts: SetFunc;
 export declare const whitespace: SetFunc;
 export declare const notWhitespace: SetFunc;
-export declare const anyChar: SetFunc;
+export declare const anyChar: (dotAll?: boolean) => Set;
