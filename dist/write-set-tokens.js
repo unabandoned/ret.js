@@ -39,8 +39,8 @@ const types_1 = require("./types");
 const sets = __importStar(require("./sets-lookup"));
 /**
  * Takes character code and returns character to be displayed in a set
- * @param {number} charCode Character code of set element
- * @returns {string} The string for the sets character
+ * @param charCode Character code of set element
+ * @returns The string for the sets character
  */
 function setChar(charCode) {
     return charCode === 94 ? '\\^' :
@@ -51,9 +51,9 @@ function setChar(charCode) {
 }
 /**
  * Test if a character set matches a 'set-lookup'
- * @param {SetTokens} set The set to be tested
- * @param {SetLookup} param The predefined 'set-lookup' & the number of elements in the lookup
- * @returns {boolean} True if the character set corresponds to the 'set-lookup'
+ * @param set The set to be tested
+ * @param param The predefined 'set-lookup' & the number of elements in the lookup
+ * @returns True if the character set corresponds to the 'set-lookup'
  */
 function isSameSet(set, { lookup, len }) {
     // If the set and the lookup are not of the same length
@@ -78,11 +78,14 @@ function isSameSet(set, { lookup, len }) {
 }
 /**
  * Writes the tokens for a set
- * @param {Set} set The set to display
- * @param {boolean} isNested Whether the token is nested inside another set token
- * @returns {string} The tokens for the set
+ * @param set The set to display
+ * @param isNested Whether the token is nested inside another set token
+ * @returns The tokens for the set
  */
 function writeSetTokens(set, isNested = false) {
+    if (set.source) {
+        return set.source;
+    }
     if (isSameSet(set.set, sets.INTS)) {
         return set.not ? '\\D' : '\\d';
     }
@@ -106,8 +109,8 @@ function writeSetTokens(set, isNested = false) {
 }
 /**
  * Writes a token within a set
- * @param {Range | Char | Set} set The set token to display
- * @returns {string} The token as a string
+ * @param set The set token to display
+ * @returns The token as a string
  */
 function writeSetToken(set) {
     if (set.type === types_1.types.CHAR) {

@@ -74,6 +74,134 @@ upstream:
         bumps eslint, typescript-eslint and @types/node and trims upstream's
         tsconfig.json comments; this fork has no eslint, Renovate manages
         @types/node, and the compiler options it keeps are ours already
+    - sha: 353f30c9
+      decision: ported
+      note: >-
+        decodes lower case \x, \u and \c escapes and escapes a decoded backslash or
+        dash; its change to lib/util.ts was later folded into the single-pass
+        tokenizer (42f2851c, 1a86fe32), which is what lib/ now holds
+    - sha: 726a3fd9
+      decision: ported
+      note: >-
+        sets sideEffects: false; loading dist/ only defines the exports
+    - sha: f3d1a056
+      decision: declined
+      note: >-
+        requires node >=20; this fork already requires >=22.12, and carries no
+        package-lock
+    - sha: 88c7728a
+      decision: ported
+      note: >-
+        the default export's type now has types and reconstruct; its test is ported
+        as test/export-test.js
+    - sha: 2898b204
+      decision: declined
+      note: >-
+        splits upstream's mocha script in two; every test here runs against the
+        built dist/ on node:test
+    - sha: 6e090f35
+      decision: ported
+      note: >-
+        lazy quantifiers set lazy on the repetition token and are reconstructed with
+        the trailing ?
+    - sha: bad0a415
+      decision: declined
+      note: >-
+        dependabot bump in upstream's package-lock; this fork carries none
+    - sha: 65fd7c9f
+      decision: declined
+      note: >-
+        adds a CodSpeed workflow and benchmark tied to upstream's CodSpeed account
+    - sha: 42f2851c
+      decision: ported
+      note: >-
+        scans the pattern in one pass instead of rewriting escapes first; applied
+        unchanged to lib/
+    - sha: "730e1261"
+      decision: ported
+      note: >-
+        drops type annotations from JSDoc comments that repeat the TypeScript types;
+        the eslint part does not apply
+    - sha: 3b591fb2
+      decision: ported
+      note: >-
+        targets es2022 and uses Object.hasOwn; tsconfig.json gets the same target
+    - sha: 4744c32c
+      decision: ported
+      note: >-
+        parses (?<=...) and (?<!...) into groups with lookBehind, and reconstructs
+        them
+    - sha: da5ed29b
+      decision: ported
+      note: >-
+        corrects the README's group examples and supported syntax
+    - sha: dd653e16
+      decision: ported
+      note: >-
+        doc comments on the public exports and token properties
+    - sha: 1a86fe32
+      decision: ported
+      note: >-
+        deletes lib/util.ts, which nothing imports any more, and its tests
+    - sha: ac067394
+      decision: ported
+      note: >-
+        corrects the README's tokenizer and reconstruction examples
+    - sha: 25a727b3
+      decision: ported
+      note: >-
+        reads octal escapes and digits that are not back-references the way
+        JavaScript does
+    - sha: 736f67b0
+      decision: ported
+      note: >-
+        regression test for error columns on patterns with escapes, in
+        test/error-test.js
+    - sha: e57b1d45
+      decision: ported
+      note: >-
+        states in the README which JavaScript syntax is supported
+    - sha: 94c94a95
+      decision: ported
+      note: >-
+        keeps the backslash of a \c that is not followed by a letter
+    - sha: 34235f6a
+      decision: ported
+      note: >-
+        counts named groups when resolving back-references
+    - sha: 93177fdb
+      decision: ported
+      note: >-
+        does not start a range from the character after a class escape and a dash
+    - sha: c7585041
+      decision: ported
+      note: >-
+        adds source to predefined sets, so reconstruct writes \w back as \w
+    - sha: 3d940af9
+      decision: ported
+      note: >-
+        accepts flags as a second argument; with s, the dot also matches line
+        terminators
+    - sha: 8ab90da9
+      decision: ported
+      note: >-
+        parses \k<name> into a reference with the group's index and name
+    - sha: ec47bd6a
+      decision: ported
+      note: >-
+        renames two tokenizer variables; applied unchanged with the rest of lib/
+    - sha: 8ca7a22f
+      decision: ported
+      note: >-
+        strict deep equality in main-test, which test/main-test.js is converted from
+    - sha: d2da79f6
+      decision: ported
+      note: >-
+        throws on an out-of-order range such as [z-a], as JavaScript does
+    - sha: 0a99d9fe
+      decision: ported
+      note: >-
+        builds the named group map only when a \k reference is present
 
 summary: >-
   Tokenizes a string representing a regular expression into a structured token

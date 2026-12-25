@@ -1,10 +1,10 @@
 const { describe, it } = require('node:test');
-const assert = require('assert');
+const assert = require('node:assert');
 const ret = require('../dist');
-const { types } = require('../dist');
-const { reconstruct } = require('../dist/reconstruct');
+const { types } = ret;
+const { reconstruct } = ret;
 
-const groupOf = pattern => ret(pattern).stack[0];
+const groupOf = (pattern) => ret(pattern).stack[0];
 
 describe('Group modifiers', () => {
   const states = [null, true, false];
@@ -62,6 +62,34 @@ describe('Group modifiers', () => {
     assert.deepStrictEqual(outer.modifier, { ignoreCase: true, multiline: null, dotAll: null });
     const inner = outer.stack[1];
     assert.deepStrictEqual(inner.modifier, { ignoreCase: false, multiline: null, dotAll: null });
+  });
+
+  it('applies inline dotAll modifiers to dot tokens and restores on group close', () => {
+    const t1 = ret('.(?s:.(?-s:.).).');
+    assert.strictEqual(reconstruct(t1), '.(?s:.(?-s:.).).');
+    const outer = t1.stack[1];
+    const inner = outer.stack[1];
+    assert.deepStrictEqual(t1.stack[0], {
+      type: types.SET,
+      set: [
+        { type: types.CHAR, value: 10 },
+        { type: types.CHAR, value: 13 },
+        { type: types.CHAR, value: 8232 },
+        { type: types.CHAR, value: 8233 },
+      ],
+      not: true,
+      source: '.',
+    });
+    assert.deepStrictEqual(outer.stack[0], { type: types.SET, set: [], not: true, source: '.' });
+    assert.deepStrictEqual(inner.stack[0], t1.stack[0]);
+    assert.deepStrictEqual(outer.stack[2], { type: types.SET, set: [], not: true, source: '.' });
+    assert.deepStrictEqual(t1.stack[2], t1.stack[0]);
+
+    const t2 = ret('(?-s:.).', 's');
+    assert.strictEqual(t2.flags, 's');
+    assert.deepStrictEqual((t2.stack[0]).stack[0], t1.stack[0]);
+    assert.deepStrictEqual(t2.stack[1], { type: types.SET, set: [], not: true, source: '.' });
+    assert.strictEqual(reconstruct(t2), '(?-s:.).');
   });
 
   it('does not attach modifiers to ordinary groups or assertions', () => {
@@ -221,7 +249,7 @@ try {
   it('agrees on validity and error category for generated headers', () => {
     const check = (header, depth) => {
       const pattern = `(?${header}:a)`;
-      const category = parse => {
+      const category = (parse) => {
         try {
           parse();
           return 'valid';

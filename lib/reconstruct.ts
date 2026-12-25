@@ -13,6 +13,7 @@ const createAlternate = (token: Root | Group): string => {
   }
 };
 
+/** Reconstructs a regular expression string from a token. */
 export const reconstruct = (token: Tokens | Range): string => {
   switch (token.type) {
     case types.ROOT:
@@ -30,7 +31,7 @@ export const reconstruct = (token: Tokens | Range): string => {
         return `\\${token.value}`;
       }
     case types.REFERENCE:
-      return `\\${token.value}`;
+      return token.name ? `\\k<${token.name}>` : `\\${token.value}`;
     case types.SET:
       return writeSetTokens(token);
     case types.GROUP: {
@@ -48,11 +49,12 @@ export const reconstruct = (token: Tokens | Range): string => {
         });
         modifier = enabled + (disabled ? `-${disabled}` : '');
       }
+      const lookaround = token.lookBehind ? '?<' : '?';
       const prefix =
         token.name ? `?<${token.name}>` :
           token.remember ? '' :
-            token.followedBy ? '?=' :
-              token.notFollowedBy ? '?!' :
+            token.followedBy ? `${lookaround}=` :
+              token.notFollowedBy ? `${lookaround}!` :
                 modifier ? `?${modifier}:` : '?:';
       return `(${prefix}${createAlternate(token)})`;
     }
@@ -71,6 +73,9 @@ export const reconstruct = (token: Tokens | Range): string => {
         endWith = `{${min}}`;
       } else {
         endWith = `{${min},${max}}`;
+      }
+      if (token.lazy) {
+        endWith += '?';
       }
       return `${reconstruct(token.value)}${endWith}`;
     }

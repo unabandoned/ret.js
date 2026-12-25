@@ -33,17 +33,22 @@ const NOTANYCHAR = () => [
     { type: types_1.types.CHAR, value: 8233 },
 ];
 // Predefined class objects.
-const words = () => ({ type: types_1.types.SET, set: WORDS(), not: false });
+const words = () => ({ type: types_1.types.SET, set: WORDS(), not: false, source: '\\w' });
 exports.words = words;
-const notWords = () => ({ type: types_1.types.SET, set: WORDS(), not: true });
+const notWords = () => ({ type: types_1.types.SET, set: WORDS(), not: true, source: '\\W' });
 exports.notWords = notWords;
-const ints = () => ({ type: types_1.types.SET, set: INTS(), not: false });
+const ints = () => ({ type: types_1.types.SET, set: INTS(), not: false, source: '\\d' });
 exports.ints = ints;
-const notInts = () => ({ type: types_1.types.SET, set: INTS(), not: true });
+const notInts = () => ({ type: types_1.types.SET, set: INTS(), not: true, source: '\\D' });
 exports.notInts = notInts;
-const whitespace = () => ({ type: types_1.types.SET, set: WHITESPACE(), not: false });
+const whitespace = () => ({ type: types_1.types.SET, set: WHITESPACE(), not: false, source: '\\s' });
 exports.whitespace = whitespace;
-const notWhitespace = () => ({ type: types_1.types.SET, set: WHITESPACE(), not: true });
+const notWhitespace = () => ({ type: types_1.types.SET, set: WHITESPACE(), not: true, source: '\\S' });
 exports.notWhitespace = notWhitespace;
-const anyChar = () => ({ type: types_1.types.SET, set: NOTANYCHAR(), not: true });
+const anyChar = (dotAll = false) => ({
+    type: types_1.types.SET,
+    set: dotAll ? [] : NOTANYCHAR(),
+    not: true,
+    source: '.',
+});
 exports.anyChar = anyChar;

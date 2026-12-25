@@ -2,8 +2,6 @@
 
 Tokenizes strings that represent a regular expressions.
 
-![Depfu](https://img.shields.io/depfu/fent/ret.js)
-[![codecov](https://codecov.io/gh/fent/ret.js/branch/master/graph/badge.svg)](https://codecov.io/gh/fent/ret.js)
 
 # Usage
 
@@ -11,32 +9,34 @@ Tokenizes strings that represent a regular expressions.
 const ret = require('ret');
 
 let tokens = ret(/foo|bar/.source);
+// Or pass flags as an optional second argument:
+let dotAllTokens = ret(/a.b/s.source, /a.b/s.flags);
 ```
 
 `tokens` will contain the following object
 
 ```js
 {
-  "type": ret.types.ROOT
+  "type": ret.types.ROOT,
   "options": [
-    [ { "type": ret.types.CHAR, "value", 102 },
-      { "type": ret.types.CHAR, "value", 111 },
-      { "type": ret.types.CHAR, "value", 111 } ],
-    [ { "type": ret.types.CHAR, "value",  98 },
-      { "type": ret.types.CHAR, "value",  97 },
-      { "type": ret.types.CHAR, "value", 114 } ]
+    [ { "type": ret.types.CHAR, "value": 102 },
+      { "type": ret.types.CHAR, "value": 111 },
+      { "type": ret.types.CHAR, "value": 111 } ],
+    [ { "type": ret.types.CHAR, "value":  98 },
+      { "type": ret.types.CHAR, "value":  97 },
+      { "type": ret.types.CHAR, "value": 114 } ]
   ]
 }
 ```
 
 # Reconstructing Regular Expressions from Tokens
 
-The `reconstruct` function accepts an *any* token and returns, as a string, the *component* of the regular expression that is associated with that token.
+The `reconstruct` function accepts a token and returns its corresponding regular expression fragment as a string.
 
 ```ts
-import { reconstruct, types } from 'ret'
+import ret, { reconstruct, types, type Set } from 'ret'
 const tokens = ret(/foo|bar/.source)
-const setToken = {
+const setToken: Set = {
     "type": types.SET,
     "set": [
       { "type": types.CHAR, "value": 97 },
@@ -47,7 +47,7 @@ const setToken = {
   }
 reconstruct(tokens)                               // 'foo|bar'
 reconstruct({ "type": types.CHAR, "value": 102 }) // 'f'
-reconstruct(setToken)                             // '^abc'
+reconstruct(setToken)                             // '[^abc]'
 ```
 
 # Token Types
@@ -56,7 +56,7 @@ reconstruct(setToken)                             // '^abc'
 
 ### ROOT
 
-Only used in the root of the regexp. This is needed due to the posibility of the root containing a pipe `|` character. In that case, the token will have an `options` key that will be an array of arrays of tokens. If not, it will contain a `stack` key that is an array of tokens.
+Only used in the root of the regexp. This is needed due to the posibility of the root containing a pipe `|` character. In that case, the token will have an `options` key that will be an array of arrays of tokens. If not, it will contain a `stack` key that is an array of tokens. When a non-empty `flags` string is passed as the second argument to `ret(pattern, flags)`, `flags` is included on the root token.
 
 ```js
 {
@@ -78,7 +78,15 @@ Only used in the root of the regexp. This is needed due to the posibility of the
 
 ### GROUP
 
-Groups contain tokens that are inside of a parenthesis. If the group begins with `?` followed by another character, it's a special type of group. A ':' tells the group not to be remembered when `exec` is used. '=' means the previous token matches only if followed by this group, and '!' means the previous token matches only if NOT followed.
+Groups contain tokens that are inside of a parenthesis. If the group begins with `?` followed by another character, it's a special type of group:
+
+* `:` — non-capturing group (`remember: false`).
+* `=` — positive lookahead; matches only if followed by this group (`followedBy: true`).
+* `!` — negative lookahead; matches only if NOT followed by this group (`notFollowedBy: true`).
+* `<=` — positive lookbehind; matches only if preceded by this group (`followedBy: true`, `lookBehind: true`).
+* `<!` — negative lookbehind; matches only if NOT preceded by this group (`notFollowedBy: true`, `lookBehind: true`).
+
+Check `lookBehind` before treating `followedBy` or `notFollowedBy` as a lookahead.
 
 Like root, it can contain an `options` key instead of `stack` if there is a pipe.
 
@@ -133,13 +141,14 @@ The properties correspond to the `i`, `m`, and `s` flags. A value of `true` enab
 
 ### SET
 
-Contains a key `set` specifying what tokens are allowed and a key `not` specifying if the set should be negated. A set can contain other sets, ranges, and characters.
+Contains a key `set` specifying what tokens are allowed and a key `not` specifying if the set should be negated. A set can contain other sets, ranges, and characters. Predefined shorthand sets also include a `source` property (`'.'`, `'\\w'`, `'\\W'`, `'\\d'`, `'\\D'`, `'\\s'`, or `'\\S'`) indicating what token they originated from. For `.`, when `s` (`dotAll`) is active via `flags` or an inline `(?s:...)` modifier group, `set` is `[]` with `not: true` (matching any character including line terminators) instead of excluding `\n`, `\r`, `\u2028`, and `\u2029`.
 
 ```js
 {
   "type": ret.types.SET,
   "set": [token1, token2...],
   "not": false,
+  "source": "\\w",
 }
 ```
 
@@ -163,17 +172,21 @@ Used in set tokens to specify a character range. `from` and `to` are character c
   "min": 0,
   "max": Infinity,
   "value": token,
+  "lazy": false,
 }
 ```
 
+If a quantifier is lazy / non-greedy (such as `+?`, `*?`, `??`, or `{n,m}?`), `lazy` will be set to `true`.
+
 ### REFERENCE
 
-References a group token. `value` is 1-9.
+References a capturing group by 1-based index (`\1`, `\2`, ...) or by name (`\k<name>`). Named back-references include both the resolved `value` index and the group `name`.
 
 ```js
 {
   "type": ret.types.REFERENCE,
   "value": 1,
+  "name": "foo",
 }
 ```
 
@@ -192,20 +205,25 @@ Represents a single character token. `value` is the character code. This might s
 
 ret.js will throw errors if given a string with an invalid regular expression. All possible errors are
 
-* Invalid group. When a group with an immediate `?` character is followed by an invalid character. It can only be followed by `!`, `=`, or `:`. Example: `/(?_abc)/`
-* Nothing to repeat. Thrown when a repetitional token is used as the first token in the current clause, as in right in the beginning of the regexp or group, or right after a pipe. Example: `/foo|?bar/`, `/{1,3}foo|bar/`, `/foo(+bar)/`
+* Invalid group. When a group with an immediate `?` character is followed by an invalid character. It can only be followed by `:`, `=`, `!`, `<=`, `<!`, `<` and a group name, or modifier flags (`i`, `m`, `s`, optionally with `-`). Example: `/(?_abc)/`
+* Nothing to repeat. Thrown when a repetitional token is used as the first token in the current clause (at the beginning of a regexp or group, or right after a pipe), or immediately following an already lazy repetitional. Example: `/foo|?bar/`, `/{1,3}foo|bar/`, `/foo(+bar)/`, `/foo+??/`
 * Unmatched ). A group was not opened, but was closed. Example: `/hello)2u/`
 * Unterminated group. A group was not closed. Example: `/(1(23)4/`
 * Unterminated character class. A custom character set was not closed. Example: `/[abc/`
+* Range out of order in character class. A range inside `[...]` has a start character code greater than its end character code. Example: `/[z-a]/`
 
 # Regular Expression Syntax
 
-Regular expressions follow the [JavaScript syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp).
+`ret` parses a subset of [JavaScript regular expression syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp) and is not a complete syntax validator — some unsupported constructs are tokenized as literal characters instead of throwing.
 
-The following latest JavaScript additions are not supported yet:
-* `\p` and `\P`: [Unicode property escapes](https://github.com/tc39/proposal-regexp-unicode-property-escapes)
-* `(?<group>)` and `\k<group>`: [Named groups](https://github.com/tc39/proposal-regexp-named-groups)
-* `(?<=)` and `(?<!)`: [Negative lookbehind assertions](https://github.com/tc39/proposal-regexp-lookbehind)
+### Partial support
+* Named capturing groups `(?<name>...)`: ASCII identifier names only (non-ASCII Unicode names are rejected).
+* Flags: `u`/`v` Unicode mode parsing semantics are not implemented.
+
+### Not supported yet
+* `\p{...}` and `\P{...}`: [Unicode property escapes](https://github.com/tc39/proposal-regexp-unicode-property-escapes)
+* `\u{...}`: Unicode code-point escapes
+* `v`-mode character class set operations (e.g. `[[a-z]--[aeiou]]`)
 
 # Examples
 
@@ -400,7 +418,7 @@ The following latest JavaScript additions are not supported yet:
   "type": ret.types.ROOT,
   "stack": [{ 
     "type": ret.types.GROUP, 
-    "stack": { "type": ret.types.CHAR, "value": 97 },
+    "stack": [{ "type": ret.types.CHAR, "value": 97 }],
     "remember": true
   }]
 }
@@ -413,7 +431,7 @@ The following latest JavaScript additions are not supported yet:
   "type": ret.types.ROOT,
   "stack": [{ 
     "type": ret.types.GROUP, 
-    "stack": { "type": ret.types.CHAR, "value": 97 },
+    "stack": [{ "type": ret.types.CHAR, "value": 97 }],
     "remember": false
   }]
 }
@@ -426,7 +444,7 @@ The following latest JavaScript additions are not supported yet:
   "type": ret.types.ROOT,
   "stack": [{ 
     "type": ret.types.GROUP, 
-    "stack": { "type": ret.types.CHAR, "value": 97 },
+    "stack": [{ "type": ret.types.CHAR, "value": 97 }],
     "remember": false,
     "followedBy": true
   }]
@@ -440,9 +458,24 @@ The following latest JavaScript additions are not supported yet:
   "type": ret.types.ROOT,
   "stack": [{ 
     "type": ret.types.GROUP, 
-    "stack": { "type": ret.types.CHAR, "value": 97 },
+    "stack": [{ "type": ret.types.CHAR, "value": 97 }],
     "remember": false,
     "notFollowedBy": true
+  }]
+}
+```
+
+`/(?<=a)/`
+
+```js
+{
+  "type": ret.types.ROOT,
+  "stack": [{ 
+    "type": ret.types.GROUP, 
+    "stack": [{ "type": ret.types.CHAR, "value": 97 }],
+    "remember": false,
+    "followedBy": true,
+    "lookBehind": true
   }]
 }
 ```

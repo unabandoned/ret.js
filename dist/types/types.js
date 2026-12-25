@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.types = void 0;
+/** Token type values used in each token's `type` property. */
 var types;
 (function (types) {
     types[types["ROOT"] = 0] = "ROOT";

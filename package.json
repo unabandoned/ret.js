@@ -37,6 +37,7 @@
   "engines": {
     "node": ">=22.12"
   },
+  "sideEffects": false,
   "license": "MIT",
   "dependencies": {}
 }
