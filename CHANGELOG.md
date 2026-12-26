@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.7](https://github.com/unabandoned/ret.js/compare/ret-v0.5.6...ret-v0.5.7) (2026-12-25)
+
+
+### Features
+
+* port upstream's parser fixes and new syntax up to 0.9.0 ([#63](https://github.com/unabandoned/ret.js/issues/63)) ([d7e2e01](https://github.com/unabandoned/ret.js/commit/d7e2e01bf4470b152fc2b3b4807b0a5f9ed438b8))
+
 ## [0.5.6](https://github.com/unabandoned/ret.js/compare/ret-v0.5.5...ret-v0.5.6) (2026-12-25)
 
 
